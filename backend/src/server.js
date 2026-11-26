@@ -82,12 +82,14 @@ app.use('/api/uploads', express.static(staticUploadsDir));
 app.use(express.static(staticPublicDir));
 
 // Serve Admin Panel SPA
-if (fs.existsSync(adminDistDir)) {
-  app.use('/admin', express.static(adminDistDir));
-  app.get(['/admin', '/admin/*', '/login', '/admin/login'], (req, res) => {
-    return res.sendFile(path.join(adminDistDir, 'index.html'));
-  });
-}
+app.use('/admin', express.static(adminDistDir));
+app.get(['/admin', '/admin/*', '/login', '/admin/login'], (req, res) => {
+  const indexHtml = path.join(adminDistDir, 'index.html');
+  if (fs.existsSync(indexHtml)) {
+    return res.sendFile(indexHtml);
+  }
+  return res.status(503).send('Admin panel is not built yet. Run npm run build in admin-panel/.');
+});
 
 if (process.env.VERCEL) {
   if (!fs.existsSync(tmpUploadsDir)) {
