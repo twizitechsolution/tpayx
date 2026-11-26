@@ -11,7 +11,7 @@ try {
 const express = require('express');
 const cors = require('cors');
 const jwt = require('jsonwebtoken');
-const { initDb, query, mysqlPool, dbData, idTrackers, saveDb, saveDbAsync, getPendingSync, loadDb, syncDbFromMysql, getSettingsMap, saveSettingValue, getBonusForAmount, getBonusSlabLabelForAmount, isSupabaseConnected, isHydratedStatus, getLocalVersion } = require('./db');
+const { initDb, query, mysqlPool, dbData, idTrackers, saveDb, saveDbAsync, getPendingSync, loadDb, syncDbFromMysql, getSettingsMap, saveSettingValue, getBonusForAmount, getBonusSlabLabelForAmount, isHydratedStatus, getLocalVersion } = require('./db');
 
 // Controllers
 const authController = require('./controllers/authController');
@@ -68,6 +68,7 @@ const fs = require('fs');
 
 // Static serving for uploaded screenshots/files & static public assets
 const staticUploadsDir = path.join(__dirname, '../public/uploads');
+const uploadsDir = staticUploadsDir;
 const staticPublicDir = path.join(__dirname, '../public');
 const adminDistDir = path.join(__dirname, '../../admin-panel/dist');
 const tmpUploadsDir = '/tmp/uploads';
@@ -158,7 +159,6 @@ app.get('/api/health', async (req, res) => {
     mysqlStatus,
     mysqlError,
     userCount,
-    supabaseConnected: isSupabaseConnected(),
     isHydrated: isHydratedStatus(),
     version: getLocalVersion()
   });
@@ -836,10 +836,10 @@ app.post('/api/admin/messages', adminAuth, async (req, res) => {
     }
     const result = await query.run('INSERT INTO messages (title, content) VALUES (?, ?)', [title, content]);
     
-    // Send push notification to all users who have registered FCM tokens
-    loadDb();
-    dbData.users.forEach(user => {
-      if (user.fcm_tokens && user.fcm_tokens.length > 0) {
+    // Send push notification to all users who have registered FCM tokens in MySQL
+    try {
+      const fcmUsers = await query.all("SELECT id, username, fcm_tokens FROM users WHERE fcm_tokens IS NOT NULL AND fcm_tokens != '' AND fcm_tokens != '[]'");
+      for (const user of (fcmUsers || [])) {
         sendPushNotification(
           user,
           title,
@@ -847,7 +847,9 @@ app.post('/api/admin/messages', adminAuth, async (req, res) => {
           { url: '/messages' }
         );
       }
-    });
+    } catch (fcmErr) {
+      console.warn('[Firebase Broadcast Warning]:', fcmErr.message);
+    }
 
     return res.json({ success: true, message_id: result.lastID });
   } catch (err) {
@@ -1243,14 +1245,23 @@ app.post('/api/user/register-fcm', authMiddleware, async (req, res) => {
     if (!token) {
       return res.status(400).json({ error: 'FCM token required' });
     }
-    loadDb();
-    const user = dbData.users.find(u => u.id == req.user.id);
-    if (user) {
-      user.fcm_tokens = user.fcm_tokens || [];
-      if (!user.fcm_tokens.includes(token)) {
-        user.fcm_tokens.push(token);
-        await saveDbAsync();
+    const userRow = await query.get('SELECT id, fcm_tokens FROM users WHERE id = ?', [req.user.id]);
+    let tokens = [];
+    if (userRow && userRow.fcm_tokens) {
+      try {
+        tokens = typeof userRow.fcm_tokens === 'string' ? JSON.parse(userRow.fcm_tokens) : userRow.fcm_tokens;
+        if (!Array.isArray(tokens)) tokens = [];
+      } catch (e) {
+        tokens = [];
       }
+    }
+    if (!tokens.includes(token)) {
+      tokens.push(token);
+      await query.run('UPDATE users SET fcm_tokens = ? WHERE id = ?', [JSON.stringify(tokens), req.user.id]);
+    }
+    const cachedUser = dbData.users.find(u => u.id == req.user.id);
+    if (cachedUser) {
+      cachedUser.fcm_tokens = tokens;
     }
     return res.json({ success: true });
   } catch (err) {

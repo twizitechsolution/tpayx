@@ -15,20 +15,25 @@ fi
 
 # 1. Pull latest code from GitHub
 echo "\n>>> 1/5 Pulling latest code from GitHub..."
-git pull origin main
+git fetch origin main
+git reset --hard origin/main
 
 # 2. Update Backend
 echo "\n>>> 2/5 Installing Backend dependencies..."
 cd backend
 npm install --production
 
-# 3. Build Frontend
-echo "\n>>> 3/5 Building Frontend (Web Landing & App)..."
+# 3. Build Frontend (skip if pre-built dist is already shipped without src/)
+echo "\n>>> 3/5 Checking Frontend (Web Landing & App)..."
 cd ../frontend
 chattr -i /www/wwwroot/tpayx/frontend/dist/.user.ini 2>/dev/null || true
 chattr -i dist/.user.ini 2>/dev/null || true
-npm install
-npm run build
+if [ -d "src" ]; then
+  npm install
+  npm run build
+else
+  echo "[Deploy] frontend/src not found — using pre-built frontend/dist."
+fi
 
 # 4. Build Admin Panel
 echo "\n>>> 4/5 Building Admin Panel..."

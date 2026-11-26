@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `yesterday_profit` DECIMAL(14, 2) DEFAULT 0.00,
   `is_blocked` TINYINT(1) DEFAULT 0,
   `role` VARCHAR(20) DEFAULT 'user',
+  `fcm_tokens` TEXT DEFAULT NULL,
   `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
   INDEX `idx_users_mobile` (`mobile`),
   INDEX `idx_users_ref_code` (`ref_code`),

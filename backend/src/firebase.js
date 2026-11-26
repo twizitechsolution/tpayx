@@ -29,13 +29,22 @@ async function sendPushNotification(user, title, body, data = {}) {
     return;
   }
 
-  if (!user.fcm_tokens || user.fcm_tokens.length === 0) {
+  let rawTokens = user.fcm_tokens;
+  if (typeof rawTokens === 'string') {
+    try {
+      rawTokens = JSON.parse(rawTokens);
+    } catch (e) {
+      rawTokens = rawTokens ? [rawTokens] : [];
+    }
+  }
+
+  if (!Array.isArray(rawTokens) || rawTokens.length === 0) {
     console.log(`[Firebase] No FCM registration tokens found for User ${user.username} (ID: ${user.id}).`);
     return;
   }
 
   // Filter out empty tokens
-  const tokens = user.fcm_tokens.filter(t => t && t.trim().length > 0);
+  const tokens = rawTokens.filter(t => typeof t === 'string' && t.trim().length > 0);
   if (tokens.length === 0) {
     return;
   }

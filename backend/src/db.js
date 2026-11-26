@@ -12,10 +12,8 @@ try {
 } catch (e) {}
 
 // 100% Native aaPanel MySQL Database Architecture
-// All external databases (Supabase, Vercel) have been permanently purged
-const SUPABASE_URL = null;
-const SUPABASE_KEY = null;
-let supabase = null;
+// All external databases (Supabase, Vercel) have been permanently removed.
+// Firebase is retained strictly for mobile Push Notifications (FCM).
 
 // In-memory representation of our database tables
 let dbData = {
@@ -68,6 +66,7 @@ async function syncDbFromMysql() {
         // Ignore duplicate column or permission notice
       }
     };
+    await safeAddColumn('users', 'fcm_tokens', 'TEXT DEFAULT NULL');
     await safeAddColumn('orders', 'receiver_id', 'INT DEFAULT NULL');
     await safeAddColumn('orders', 'seller_id', 'INT DEFAULT NULL');
     await safeAddColumn('orders', 'asset_type', 'VARCHAR(20) DEFAULT "INR"');
@@ -146,15 +145,6 @@ async function syncDbFromMysql() {
   } catch (err) {
     console.warn('[Database Sync Warning]: Could not sync cache from MySQL:', err.message);
   }
-}
-
-async function syncDbFromSupabase(force = false) {
-  isHydrated = true;
-  return Promise.resolve();
-}
-
-async function syncToSupabase() {
-  return Promise.resolve();
 }
 
 // Save helpers (MySQL is the single source of truth; no synchronous disk writes)
@@ -1374,7 +1364,6 @@ function getBonusSlabLabelForAmount(amount) {
 
 module.exports = {
   db: {},
-  supabase,
   mysqlPool,
   query,
   initDb,
@@ -1384,15 +1373,12 @@ module.exports = {
   saveDbAsync,
   getPendingSync,
   loadDb,
-  syncDbFromSupabase,
-  syncToSupabase,
   syncDbFromMysql,
   getSettingsMap,
   saveSettingValue,
   saveBase64File,
   getBonusForAmount,
   getBonusSlabLabelForAmount,
-  isSupabaseConnected: () => false,
   isHydratedStatus: () => isHydrated,
   getLocalVersion: () => localStateVersion
 };
