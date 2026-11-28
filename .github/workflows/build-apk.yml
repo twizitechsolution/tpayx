@@ -20,6 +20,11 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Sync frontend/dist into Android assets
+        run: |
+          mkdir -p frontend/android/app/src/main/assets/public
+          cp -r frontend/dist/* frontend/android/app/src/main/assets/public/
+
       - name: Grant execute permission for gradlew
         run: chmod +x frontend/android/gradlew
 
