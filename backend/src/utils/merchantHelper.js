@@ -40,54 +40,47 @@ function getBankNameFromUpi(upiId) {
 }
 
 function sanitizeSellerName(rawName, seed = null) {
-  if (!rawName) return getRandomSellerName(seed);
-  const lower = String(rawName).toLowerCase().trim();
+  if (!rawName) return '';
+  const clean = String(rawName).trim();
+  const lower = clean.toLowerCase();
   if (
     lower.includes('official') ||
     lower.includes('merchant') ||
-    lower.includes('admin') ||
-    lower.includes('earnclub') ||
-    lower.includes('desk') ||
-    lower.includes('system') ||
-    lower.includes('seller') ||
-    lower.length < 3
+    lower.includes('earnclub')
   ) {
-    return getRandomSellerName(seed);
+    return '';
   }
-  return rawName;
+  return clean;
 }
 
 function sanitizeBankName(rawBank, upiId) {
-  if (!rawBank) return getBankNameFromUpi(upiId);
-  const lower = String(rawBank).toLowerCase().trim();
-  if (
-    lower.includes('official') ||
-    lower.includes('payment') ||
-    lower.includes('earnclub') ||
-    lower.length < 3
-  ) {
-    return getBankNameFromUpi(upiId);
+  if (!rawBank) return '';
+  const clean = String(rawBank).trim();
+  const lower = clean.toLowerCase();
+  if (lower.includes('official') || lower.includes('earnclub')) {
+    return '';
   }
-  return rawBank;
+  return clean;
 }
 
 function getAdminFallbackReceiver(settings = {}, seed = null) {
-  // Extract all configured UPI IDs from Admin Panel Settings
+  // Extract all configured UPI IDs from Admin Panel Settings (strictly no hardcoded fake UPI)
   const rawUpi = settings.upi_ids || settings.upi_id || '';
   const upiList = String(rawUpi)
     .split(/[\r\n,]+/)
     .map(s => s.trim())
     .filter(s => Boolean(s) && !s.toLowerCase().includes('earnclub') && !s.toLowerCase().includes('official'));
 
-  const selectedUpi = upiList.length > 0
-    ? upiList[Math.floor(Math.random() * upiList.length)]
-    : '7790098808@ybl';
+  if (upiList.length === 0) {
+    return null;
+  }
 
-  const sellerName = getRandomSellerName(seed);
+  const selectedUpi = upiList[Math.floor(Math.random() * upiList.length)];
+  const sellerName = (settings.admin_receiver_name && String(settings.admin_receiver_name).trim()) || getRandomSellerName(seed);
   const bankName = getBankNameFromUpi(selectedUpi);
-  const accNum = settings.admin_account_number && !settings.admin_account_number.toLowerCase().includes('official')
+  const accNum = (settings.admin_account_number && !settings.admin_account_number.toLowerCase().includes('official'))
     ? settings.admin_account_number
-    : '50100' + Math.floor(100000000 + Math.random() * 900000000);
+    : '999999999999';
 
   const ifsc = settings.admin_ifsc_code || (
     bankName === 'HDFC Bank' ? 'HDFC0000123' :
@@ -103,7 +96,7 @@ function getAdminFallbackReceiver(settings = {}, seed = null) {
     account_number: accNum,
     ifsc_code: ifsc,
     upi_id: selectedUpi,
-    mobile: settings.admin_mobile || '9876543210'
+    mobile: settings.admin_mobile || ''
   };
 }
 

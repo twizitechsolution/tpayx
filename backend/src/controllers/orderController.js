@@ -1,4 +1,4 @@
-const { query, dbData, idTrackers, saveDb, saveDbAsync, loadDb, getBonusForAmount } = require('../db');
+const { query, dbData, idTrackers, saveDb, saveDbAsync, loadDb, getBonusForAmount, getSettingsMap } = require('../db');
 const { getRandomSellerName, getBankNameFromUpi, sanitizeSellerName, sanitizeBankName, getAdminFallbackReceiver } = require('../utils/merchantHelper');
 
 // Helper to generate custom order IDs: gn/gu + YYYYMMDDHHMMSS + 6-digit uppercase hex
@@ -348,14 +348,15 @@ exports.getPaymentQuote = async (req, res) => {
           mobile: matchedUser.mobile || ''
         };
       } else {
-        // Fallback to Platform / Admin dynamically configured in Admin Panel Settings
-        // Strictly uses admin-configured UPI with a natural random Indian seller name (never "Official Merchant")
+        // Fallback strictly to Admin-configured UPI IDs from Admin Panel Settings
         receiverId = 1;
         timerExpiry = new Date(Date.now() + 15 * 60 * 1000).toISOString();
         
-        loadDb();
-        const settings = dbData.settings || {};
+        const settings = await getSettingsMap();
         receiverDetails = getAdminFallbackReceiver(settings);
+        if (!receiverDetails) {
+          return res.status(400).json({ error: 'No eligible P2P receiver or Admin UPI configured. Please try again later.' });
+        }
       }
     } else {
       const settings = dbData.settings || {};
@@ -581,9 +582,11 @@ exports.createOrder = async (req, res) => {
       };
     } else {
       finalReceiverId = 1;
-      loadDb();
-      const settings = dbData.settings || {};
+      const settings = await getSettingsMap();
       receiverDetails = getAdminFallbackReceiver(settings);
+      if (!receiverDetails) {
+        return res.status(400).json({ error: 'No eligible P2P receiver or Admin UPI configured.' });
+      }
     }
 
     // Save screenshot if provided

@@ -684,21 +684,28 @@ app.get('/api/admin/orders', adminAuth, async (req, res) => {
         const receiverUser = userMap.get(Number(resolvedRecId));
         const bankAcc = allBanks.find(b => b.user_id == resolvedRecId && (b.status === 'Active' || !b.status)) ||
                         allBanks.find(b => b.user_id == resolvedRecId);
-        receiver_mobile = receiverUser ? receiverUser.mobile : (bankAcc ? bankAcc.mobile || 'N/A' : 'N/A');
-        receiver_uid = receiverUser ? receiverUser.uid : 'N/A';
-        receiver_name = sanitizeSellerName(bankAcc ? bankAcc.account_holder : (receiverUser ? receiverUser.username : null), resolvedRecId);
-        receiver_bank = sanitizeBankName(bankAcc ? bankAcc.bank_name : null, bankAcc ? bankAcc.upi_id : null);
-        receiver_account = bankAcc ? bankAcc.account_number : 'N/A';
-        receiver_upi = bankAcc && bankAcc.upi_id ? bankAcc.upi_id : (receiverUser ? `${receiverUser.mobile}@upi` : 'N/A');
+        receiver_mobile = receiverUser ? receiverUser.mobile : (bankAcc ? bankAcc.mobile || '' : '');
+        receiver_uid = receiverUser ? receiverUser.uid : '';
+        if (bankAcc) {
+          receiver_name = sanitizeSellerName(bankAcc.account_holder || (receiverUser ? receiverUser.username : ''), resolvedRecId);
+          receiver_bank = sanitizeBankName(bankAcc.bank_name, bankAcc.upi_id);
+          receiver_account = bankAcc.account_number || '';
+          receiver_upi = bankAcc.upi_id || '';
+        } else {
+          receiver_name = receiverUser ? (receiverUser.username || '') : '';
+          receiver_bank = '';
+          receiver_account = '';
+          receiver_upi = '';
+        }
       } else {
         const settings = dbData.settings || {};
         const fallback = getAdminFallbackReceiver(settings, order.id);
-        receiver_mobile = fallback.mobile;
+        receiver_mobile = fallback ? fallback.mobile : '';
         receiver_uid = 'ADMIN';
-        receiver_name = fallback.receiver_name;
-        receiver_bank = fallback.bank_name;
-        receiver_account = fallback.account_number;
-        receiver_upi = fallback.upi_id;
+        receiver_name = fallback ? fallback.receiver_name : '';
+        receiver_bank = fallback ? fallback.bank_name : '';
+        receiver_account = fallback ? fallback.account_number : '';
+        receiver_upi = fallback ? fallback.upi_id : '';
       }
 
       const createdAtMs = order.created_at ? new Date(order.created_at).getTime() : Date.now();
