@@ -3,7 +3,7 @@ if (dns.setDefaultResultOrder) dns.setDefaultResultOrder('ipv4first');
 const path = require('path');
 const dotenv = require('dotenv');
 try {
-  dotenv.config({ path: path.join(__dirname, '../.env') });
+  dotenv.config({ path: path.join(__dirname, '../.env'), override: true });
   dotenv.config({ path: path.join(process.cwd(), '.env') });
   dotenv.config();
 } catch (e) {}
