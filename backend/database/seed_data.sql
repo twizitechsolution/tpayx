@@ -143,7 +143,7 @@ INSERT INTO `messages` (`id`, `title`, `content`, `created_at`) VALUES (1, 'Welc
 INSERT INTO `messages` (`id`, `title`, `content`, `created_at`) VALUES (2, 'System Maintenance Scheduled', 'Our servers will undergo scheduled optimization on Sunday at 02:00 AM IST. Platforms will remain online.', '2026-07-31 17:24:12') ON DUPLICATE KEY UPDATE `title`=VALUES(`title`);
 
 -- Insert Commission Slabs (2 rows)
-INSERT INTO `commission_slabs` (`id`, `min_amount`, `max_amount`, `commission_percent`, `flat_bonus`) VALUES (1, 500, 14000, 2.5, 0) ON DUPLICATE KEY UPDATE `commission_percent`=VALUES(`commission_percent`);
+INSERT INTO `commission_slabs` (`id`, `min_amount`, `max_amount`, `commission_percent`, `flat_bonus`) VALUES (1, 500, 14000, 3.5, 0) ON DUPLICATE KEY UPDATE `commission_percent`=VALUES(`commission_percent`);
 INSERT INTO `commission_slabs` (`id`, `min_amount`, `max_amount`, `commission_percent`, `flat_bonus`) VALUES (2, 14001, 1000000, 3.5, 0) ON DUPLICATE KEY UPDATE `commission_percent`=VALUES(`commission_percent`);
 
 -- Insert Settings
@@ -157,9 +157,9 @@ INSERT INTO `settings` (`key`, `value`, `description`) VALUES ('orders_repaired_
 INSERT INTO `settings` (`key`, `value`, `description`) VALUES ('history_split_repaired', 'true', 'Global platform configuration') ON DUPLICATE KEY UPDATE `value`=VALUES(`value`);
 INSERT INTO `settings` (`key`, `value`, `description`) VALUES ('payment_mode', 'manual', 'Global platform configuration') ON DUPLICATE KEY UPDATE `value`=VALUES(`value`);
 INSERT INTO `settings` (`key`, `value`, `description`) VALUES ('upi_ids', '7790098808@ybl', 'Global platform configuration') ON DUPLICATE KEY UPDATE `value`=VALUES(`value`);
-INSERT INTO `settings` (`key`, `value`, `description`) VALUES ('deposit_commission_percent', '2.5', 'Global platform configuration') ON DUPLICATE KEY UPDATE `value`=VALUES(`value`);
-INSERT INTO `settings` (`key`, `value`, `description`) VALUES ('user_commission_percent', '2.5', 'Global platform configuration') ON DUPLICATE KEY UPDATE `value`=VALUES(`value`);
-INSERT INTO `settings` (`key`, `value`, `description`) VALUES ('commission_percent', '2.5', 'Global platform configuration') ON DUPLICATE KEY UPDATE `value`=VALUES(`value`);
+INSERT INTO `settings` (`key`, `value`, `description`) VALUES ('deposit_commission_percent', '3.5', 'Global platform configuration') ON DUPLICATE KEY UPDATE `value`=VALUES(`value`);
+INSERT INTO `settings` (`key`, `value`, `description`) VALUES ('user_commission_percent', '3.5', 'Global platform configuration') ON DUPLICATE KEY UPDATE `value`=VALUES(`value`);
+INSERT INTO `settings` (`key`, `value`, `description`) VALUES ('commission_percent', '3.5', 'Global platform configuration') ON DUPLICATE KEY UPDATE `value`=VALUES(`value`);
 INSERT INTO `settings` (`key`, `value`, `description`) VALUES ('min_plan_amount', '200', 'Global platform configuration') ON DUPLICATE KEY UPDATE `value`=VALUES(`value`);
 INSERT INTO `settings` (`key`, `value`, `description`) VALUES ('max_plan_amount', '100000', 'Global platform configuration') ON DUPLICATE KEY UPDATE `value`=VALUES(`value`);
 INSERT INTO `settings` (`key`, `value`, `description`) VALUES ('seller_commissions_cleaned_v1', 'true', 'Global platform configuration') ON DUPLICATE KEY UPDATE `value`=VALUES(`value`);

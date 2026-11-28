@@ -443,9 +443,9 @@ async function getSettingsMap() {
     winpey_api_secret: "fc4a56a2439f47c19213c747ee5693c6",
     payment_mode: "gateway",
     upi_ids: "",
-    deposit_commission_percent: 2.5,
-    user_commission_percent: 2.5,
-    commission_percent: 2.5
+    deposit_commission_percent: 3.5,
+    user_commission_percent: 3.5,
+    commission_percent: 3.5
   };
 
   try {
@@ -1311,7 +1311,7 @@ function getBonusForAmount(amount) {
 
   const slabs = (dbData.commission_slabs && dbData.commission_slabs.length > 0)
     ? dbData.commission_slabs
-    : [{ id: 1, min_amount: 1, max_amount: 1000000, commission_percent: Number(globalSettingPct ?? 2.5), flat_bonus: 0 }];
+    : [{ id: 1, min_amount: 1, max_amount: 1000000, commission_percent: Number(globalSettingPct ?? 3.5), flat_bonus: 0 }];
   
   const sorted = [...slabs].sort((a, b) => Number(a.min_amount) - Number(b.min_amount));
   const matched = sorted.find(s => amt >= Number(s.min_amount) && amt <= Number(s.max_amount));
@@ -1336,7 +1336,7 @@ function getBonusForAmount(amount) {
     }
   }
 
-  const fallbackPct = Number(globalSettingPct ?? 2.5);
+  const fallbackPct = Number(globalSettingPct ?? 3.5);
   return Number((amt * (fallbackPct / 100)).toFixed(2));
 }
 
@@ -1349,7 +1349,7 @@ function getBonusSlabLabelForAmount(amount) {
 
   const slabs = (dbData.commission_slabs && dbData.commission_slabs.length > 0)
     ? dbData.commission_slabs
-    : [{ id: 1, min_amount: 1, max_amount: 1000000, commission_percent: Number(globalSettingPct ?? 2.5), flat_bonus: 0 }];
+    : [{ id: 1, min_amount: 1, max_amount: 1000000, commission_percent: Number(globalSettingPct ?? 3.5), flat_bonus: 0 }];
 
   const sorted = [...slabs].sort((a, b) => Number(a.min_amount) - Number(b.min_amount));
   const matched = sorted.find(s => amt >= Number(s.min_amount) && amt <= Number(s.max_amount)) || (sorted.length > 0 ? (amt < Number(sorted[0].min_amount) ? sorted[0] : sorted[sorted.length - 1]) : null);
@@ -1359,7 +1359,7 @@ function getBonusSlabLabelForAmount(amount) {
     return flat > 0 ? `${matched.commission_percent}%+${flat}` : `${matched.commission_percent}%`;
   }
 
-  return `${globalSettingPct ?? 2.5}%`;
+  return `${globalSettingPct ?? 3.5}%`;
 }
 
 module.exports = {

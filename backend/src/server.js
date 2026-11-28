@@ -571,14 +571,19 @@ app.get('/api/price-ranges', async (req, res) => {
 
 app.get('/api/settings', async (req, res) => {
   try {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
     const fullConfig = await getSettingsMap();
-    let tgLink = fullConfig.telegram_link || 'https://t.me/TpayX';
-    let tgUser = fullConfig.telegram_username || '';
-    if (!tgUser && tgLink) {
-      const match = tgLink.match(/t\.me\/([^/?#]+)/);
-      if (match) tgUser = '@' + match[1];
-      else if (tgLink.startsWith('@')) tgUser = tgLink;
+    let tgLink = fullConfig.telegram_link ? String(fullConfig.telegram_link).trim() : 'https://t.me/TpayX';
+    if (tgLink.startsWith('@')) {
+      tgLink = `https://t.me/${tgLink.slice(1)}`;
+    } else if (/^(t\.me|telegram\.me)\//i.test(tgLink)) {
+      tgLink = `https://${tgLink}`;
+    } else if (!/^https?:\/\//i.test(tgLink) && tgLink.length > 0) {
+      tgLink = `https://t.me/${tgLink}`;
     }
+    const match = tgLink.match(/(?:t\.me|telegram\.me)\/([^/?#]+)/i);
+    let tgUser = match ? '@' + match[1] : (fullConfig.telegram_username || '@TpayX');
     fullConfig.telegram_link = tgLink;
     fullConfig.telegram_username = tgUser;
     return res.json({ success: true, settings: fullConfig });
@@ -962,8 +967,12 @@ app.post('/api/admin/settings', adminAuth, async (req, res) => {
     if (normalizedLink.startsWith("@")) {
       normalizedUsername = normalizedLink;
       normalizedLink = `https://t.me/${normalizedLink.slice(1)}`;
-    } else if (normalizedLink.startsWith("http://") || normalizedLink.startsWith("https://")) {
-      const match = normalizedLink.match(/t\.me\/([^/?#]+)/);
+    } else if (/^(t\.me|telegram\.me)\//i.test(normalizedLink)) {
+      normalizedLink = `https://${normalizedLink}`;
+      const match = normalizedLink.match(/(?:t\.me|telegram\.me)\/([^/?#]+)/i);
+      if (match) normalizedUsername = "@" + match[1];
+    } else if (/^https?:\/\//i.test(normalizedLink)) {
+      const match = normalizedLink.match(/(?:t\.me|telegram\.me)\/([^/?#]+)/i);
       if (match) normalizedUsername = "@" + match[1];
     } else if (normalizedLink.length > 0) {
       normalizedUsername = "@" + normalizedLink;
@@ -1139,7 +1148,7 @@ app.get(['/api/commission-slabs', '/api/user/commission-slabs'], async (req, res
   try {
     const slabs = await query.all('SELECT * FROM commission_slabs ORDER BY min_amount ASC') || [];
     const settings = await getSettingsMap();
-    const globalPercent = settings.deposit_commission_percent ?? settings.user_commission_percent ?? settings.commission_percent ?? 2.5;
+    const globalPercent = settings.deposit_commission_percent ?? settings.user_commission_percent ?? settings.commission_percent ?? 3.5;
     return res.json({
       success: true,
       global_percent: Number(globalPercent),
@@ -1359,7 +1368,7 @@ app.get('/api/user/p2p-requests', authMiddleware, async (req, res) => {
         total_sales_amount: Number(completedSalesRes?.total || 0),
         pending_count: enrichedRequests.length,
         usdt_rate: 110.00,
-        rupee_rate_label: '2.5% + 6'
+        rupee_rate_label: '3.5% + 6'
       },
       history: historyRows
     });
