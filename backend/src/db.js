@@ -68,6 +68,10 @@ async function syncDbFromMysql() {
     };
     await safeAddColumn('users', 'fcm_tokens', 'TEXT DEFAULT NULL');
     await safeAddColumn('user_tasks', 'updated_at', 'DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP');
+    await safeAddColumn('disputes', 'order_id', 'VARCHAR(64) DEFAULT NULL');
+    await safeAddColumn('disputes', 'raiser_id', 'INT DEFAULT NULL');
+    await safeAddColumn('disputes', 'reason', 'TEXT DEFAULT NULL');
+    await safeAddColumn('disputes', 'proof_path', 'TEXT DEFAULT NULL');
     await safeAddColumn('orders', 'receiver_id', 'INT DEFAULT NULL');
     await safeAddColumn('orders', 'seller_id', 'INT DEFAULT NULL');
     await safeAddColumn('orders', 'asset_type', 'VARCHAR(20) DEFAULT "INR"');
