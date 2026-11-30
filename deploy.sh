@@ -46,7 +46,7 @@ npm run build
 # 5. Reload Backend on PM2
 echo "\n>>> 5/5 Reloading Backend Process in PM2..."
 cd ../backend
-pm2 reload tpayx-backend || pm2 start src/server.js --name tpayx-backend
+pm2 reload tpayx-backend --update-env || pm2 start ecosystem.config.json
 
 echo "\n=================================================="
 echo " [SUCCESS] TpayX is 100% Updated and Live!"
