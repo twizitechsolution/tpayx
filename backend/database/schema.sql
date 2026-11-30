@@ -85,6 +85,7 @@ CREATE TABLE IF NOT EXISTS `user_tasks` (
   `completed` TINYINT(1) DEFAULT 0,
   `claimed` TINYINT(1) DEFAULT 0,
   `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY `uniq_user_task` (`user_id`, `task_key`),
   INDEX `idx_task_user_id` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
